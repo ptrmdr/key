@@ -209,6 +209,8 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
      * restarts
      */
     protected Sort lookupSort(String name) {
+        if (name.equals(JavaDLTheory.FORMULA.name().toString())) return JavaDLTheory.FORMULA; // TODO: look into further details about Formulas
+        
         Sort result = sorts().lookup(new Name(name));
         if (result == null) {
             if (name.equals(NullSort.NAME.toString())) {
