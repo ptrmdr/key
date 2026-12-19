@@ -15,6 +15,7 @@ import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.CompilationUnit;
 import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.abstraction.ClassType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.annotation.*;
 import de.uka.ilkd.key.java.ast.ccatch.*;
@@ -343,6 +344,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(ClassOrInterfaceDeclaration n, Void arg) {
+        // TODO: integrate type paramter into AST
         final ReferenceTypeImpl ref = new ReferenceTypeImpl(n.resolve());
         KeYJavaType kjt = createOrCachedKeyJavaType(ref);
 
@@ -361,6 +363,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         Extends extending = new Extends(e);
         Implements implementing = new Implements(i);
 
+        ImmutableList<TypeParameterDeclaration> tp = map(n.getTypeParameters());
+
         TypeDeclaration td;
         if (n.isInterface()) {
             td = new InterfaceDeclaration(
@@ -368,7 +372,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 parentIsInterface, isLibrary, extending, getClassSpec(n));
         } else {
             td = new ClassDeclaration(pi, c, modArray, name, fullName, members, parentIsInterface,
-                isLibrary, extending, implementing, n.isInnerClass(), n.isLocalClassDeclaration(),
+                isLibrary, extending, implementing, tp, n.isInnerClass(), n.isLocalClassDeclaration(),
                 false, ImmutableList.fromList(getClassSpec(n)));
         }
         kjt.setJavaType(td);
@@ -2127,6 +2131,23 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new PassiveExpression(pi, c, accept(n.getExpr()));
     }
 
+    
+    private TypeParameterDeclaration visitNoMap(TypeParameter n) {
+        LOGGER.info("TypeParameter: {}", n.getChildNodes());
+        ProgramElementName name = createProgramElementName(n.getName());
+        boolean parentIsInterface = parentIsInterface(n);
+        ImmutableList<ClassType> bounds = map(n.getTypeBound());
+
+        
+        return new TypeParameterDeclaration(name, parentIsInterface, bounds);
+    }
+    
+    @Override
+    public Object visit(TypeParameter n, Void arg) {
+        TypeParameterDeclaration tParam = visitNoMap(n);
+        return addToMapping(n, tParam);
+    }
+
     // region Unsupported AST Classes
     @Override
     public Object visit(LocalClassDeclarationStmt n, Void arg) {
@@ -2135,11 +2156,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(LocalRecordDeclarationStmt n, Void arg) {
-        return reportUnsupportedElement(n);
-    }
-
-    @Override
-    public Object visit(TypeParameter n, Void arg) {
         return reportUnsupportedElement(n);
     }
 

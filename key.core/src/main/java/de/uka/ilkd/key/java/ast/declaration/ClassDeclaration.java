@@ -10,7 +10,9 @@ import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.abstraction.Generic;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.abstraction.TypeParameter;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
@@ -57,11 +59,13 @@ import org.key_project.util.collection.ImmutableList;
  * immutable structure
  */
 
-public class ClassDeclaration extends TypeDeclaration implements Statement {
+public class ClassDeclaration extends TypeDeclaration implements Statement, Generic {
 
     protected final Extends extending;
 
     protected final Implements implementing;
+
+    protected final ImmutableList<TypeParameterDeclaration> typeParameters;
 
     protected final boolean isInnerClass;
 
@@ -85,6 +89,7 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
         super(mods, name, fullName, members, parentIsInterfaceDeclaration, isLibrary);
         this.extending = extended;
         this.implementing = implemented;
+        this.typeParameters = null;
         this.isInnerClass = false;
         this.isAnonymousClass = false;
         this.isLocalClass = false;
@@ -107,6 +112,7 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
         super(children, fullName, isLibrary);
         extending = children.get(Extends.class);
         implementing = children.get(Implements.class);
+        this.typeParameters = ImmutableList.asArray(children.collect(TypeParameterDeclaration.class));
         this.isInnerClass = innerClass;
         this.isAnonymousClass = anonymousClass;
         this.isLocalClass = localClass;
@@ -126,6 +132,24 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
             ImmutableList.fromList(spec));
         this.extending = extending;
         this.implementing = implementing;
+        this.typeParameters = null;
+        this.isInnerClass = innerClass;
+        this.isLocalClass = localClassDeclaration;
+        this.isAnonymousClass = isAnonymousClass;
+    }
+
+    public ClassDeclaration(PositionInfo pi, List<Comment> c, ImmutableList<Modifier> modArray,
+            ProgramElementName name, ProgramElementName fullName,
+            ImmutableList<MemberDeclaration> members, boolean parentIsInterface,
+            boolean isLibrary, Extends extending, Implements implementing,
+            ImmutableList<TypeParameterDeclaration> typeParameters, boolean innerClass,
+            boolean localClassDeclaration, boolean isAnonymousClass,
+            ImmutableList<TextualJMLConstruct> spec) {
+                super(pi, c, modArray, name, fullName, members, parentIsInterface, isLibrary,
+            ImmutableList.fromList(spec));
+        this.extending = extending;
+        this.implementing = implementing;
+        this.typeParameters = typeParameters;
         this.isInnerClass = innerClass;
         this.isLocalClass = localClassDeclaration;
         this.isAnonymousClass = isAnonymousClass;
@@ -196,6 +220,20 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
             return members.get(index);
         }
         throw new ArrayIndexOutOfBoundsException();
+    }
+
+    @Override
+    public int getTypeParameterCount() {
+        return this.typeParameters.size();
+    }
+
+    @Override
+    public TypeParameter getTypeParameter(int index) {
+        if (typeParameters == null) {
+            throw new ArrayIndexOutOfBoundsException();
+        }
+
+        return typeParameters.get(index);
     }
 
     /**
