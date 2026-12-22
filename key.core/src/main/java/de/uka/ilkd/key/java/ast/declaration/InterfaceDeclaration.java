@@ -22,7 +22,9 @@ import java.util.List;
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
+import de.uka.ilkd.key.java.ast.abstraction.Generic;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.abstraction.TypeParameter;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
@@ -35,7 +37,7 @@ import org.jspecify.annotations.NonNull;
 /**
  * Interface declaration.
  */
-public class InterfaceDeclaration extends TypeDeclaration {
+public class InterfaceDeclaration extends TypeDeclaration implements Generic {
     protected final Extends extending;
 
 
@@ -254,5 +256,17 @@ public class InterfaceDeclaration extends TypeDeclaration {
      */
     public void visit(Visitor v) {
         v.performActionOnInterfaceDeclaration(this);
+    }
+
+    @Override
+    public int getTypeParameterCount() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getTypeParameterCount'");
+    }
+
+    @Override
+    public TypeParameter getTypeParameterAt(int index) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getTypeParameter'");
     }
 }

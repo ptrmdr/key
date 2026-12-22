@@ -432,9 +432,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(ClassOrInterfaceType n, Void arg) {
-        if (n.getTypeArguments().isPresent()) {
+        /*if (n.getTypeArguments().isPresent()) {
             return reportError(n, "Type arguments found.");
-        }
+        }*/
 
         return getKeYJavaType(n);
     }
@@ -1305,9 +1305,20 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         ReferencePrefix prefix =
             type.getScope().map(JP2KeYVisitor::convertScopeToReferencePrefix).orElse(null);
         ProgramElementName name = createProgramElementName(type.getName());
+
+        // TODO: include type arguments in lookup (e.g. hashCode, equals, ...)
         KeYJavaType resolvedType = getKeYJavaType(type.resolve());
         ImmutableList<Annotation> annots = map(type.getAnnotations());
-        return new TypeRef(name, annots, 0, prefix, resolvedType);
+
+        ImmutableList<TypeArgumentDeclaration> typeArgs;
+        //ImmutableList<TypeArgumentDeclaration> typeArgs = map(type.getTypeArguments().orElse(NodeList.nodeList()));
+        if (type.getTypeArguments().isPresent()) {
+            typeArgs = map(type.getTypeArguments().get());
+        } else {
+            typeArgs = null;
+        }
+
+        return new TypeRef(name, annots, typeArgs, 0, prefix, resolvedType);
     }
 
     private ParameterDeclaration visitNoMap(Parameter n) {
@@ -2136,9 +2147,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         LOGGER.info("TypeParameter: {}", n.getChildNodes());
         ProgramElementName name = createProgramElementName(n.getName());
         boolean parentIsInterface = parentIsInterface(n);
-        ImmutableList<ClassType> bounds = map(n.getTypeBound());
+        ImmutableList<TypeReference> bounds = map(n.getTypeBound());
 
-        
         return new TypeParameterDeclaration(name, parentIsInterface, bounds);
     }
     

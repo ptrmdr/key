@@ -10,6 +10,7 @@ import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.annotation.Annotation;
+import de.uka.ilkd.key.java.ast.declaration.TypeArgumentDeclaration;
 import de.uka.ilkd.key.logic.ProgramElementName;
 
 import org.key_project.util.ExtList;
@@ -53,6 +54,13 @@ public class TypeRef extends TypeReferenceImp {
             int dimension, ReferencePrefix prefix,
             KeYJavaType kjt) {
         super(name, annotations, dimension, prefix);
+        this.kjt = kjt;
+    }
+
+    public TypeRef(ProgramElementName name, ImmutableList<Annotation> annotations,
+            ImmutableList<TypeArgumentDeclaration> typeArguments, int dimension, ReferencePrefix prefix,
+            KeYJavaType kjt) {
+        super(name, annotations, typeArguments, dimension, prefix);
         this.kjt = kjt;
     }
 

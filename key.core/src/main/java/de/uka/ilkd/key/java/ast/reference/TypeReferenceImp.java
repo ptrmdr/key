@@ -6,7 +6,10 @@ package de.uka.ilkd.key.java.ast.reference;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.abstraction.Parameterized;
+import de.uka.ilkd.key.java.ast.abstraction.TypeArgument;
 import de.uka.ilkd.key.java.ast.annotation.Annotation;
+import de.uka.ilkd.key.java.ast.declaration.TypeArgumentDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.ProgramElementName;
@@ -24,7 +27,7 @@ import org.key_project.util.collection.ImmutableList;
  */
 
 public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
-        implements TypeReference {
+        implements TypeReference, Parameterized {
 
 
     /**
@@ -47,6 +50,8 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
      */
     protected final ImmutableList<Annotation> annotations;
 
+    protected final ImmutableList<TypeArgumentDeclaration> typeArguments;
+
 
     /**
      * Constructor for the transformation of RECODER ASTs to KeY.
@@ -63,6 +68,7 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
         prefix = children.get(ReferencePrefix.class);
         name = children.get(ProgramElementName.class);
         annotations = ImmutableList.of(children.collect(Annotation.class));
+        typeArguments = ImmutableList.of(children.collect(TypeArgumentDeclaration.class));
         dimensions = dim;
     }
 
@@ -78,6 +84,20 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
             ReferencePrefix prefix) {
         this.name = name;
         this.annotations = annotations;
+        this.typeArguments = null;
+        this.dimensions = dimension;
+        this.prefix = prefix;
+    }
+
+    protected TypeReferenceImp(
+            ProgramElementName name,
+            ImmutableList<Annotation> annotations,
+            ImmutableList<TypeArgumentDeclaration> typeArguments,
+            int dimension,
+            ReferencePrefix prefix) {
+        this.name = name;
+        this.annotations = annotations;
+        this.typeArguments = typeArguments;
         this.dimensions = dimension;
         this.prefix = prefix;
     }
@@ -105,6 +125,9 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
         if (name != null) {
             result++;
         }
+        if (typeArguments != null) {
+            result += typeArguments.size();
+        }
         return result;
     }
 
@@ -118,6 +141,7 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
      *            if <tt>index</tt> is out of bounds
      */
     public ProgramElement getChildAt(int index) {
+        int len;
         if (prefix != null) {
             if (index == 0) {
                 return prefix;
@@ -128,7 +152,15 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
             if (index == 0) {
                 return name;
             }
+            index--;
         }
+        if (typeArguments != null) {
+            len = typeArguments.size();
+            if (len > index) {
+                return typeArguments.get(index);
+            }
+            index -= typeArguments.size();
+        } 
         throw new ArrayIndexOutOfBoundsException();
     }
 
@@ -257,5 +289,21 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
         }
 
         return super.match(source, matchCond);
+    }
+
+
+    @Override
+    public TypeArgument getTypeArgumentAt(int index) {
+        if (typeArguments == null) {
+            throw new ArrayIndexOutOfBoundsException();
+        }
+
+        return typeArguments.get(index);
+    }
+
+
+    @Override
+    public int getTypeArgumentCount() {
+        return typeArguments.size();
     }
 }

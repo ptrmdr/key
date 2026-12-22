@@ -7,8 +7,10 @@ package de.uka.ilkd.key.java.ast.declaration;
 import java.util.List;
 
 import de.uka.ilkd.key.java.ast.*;
+import de.uka.ilkd.key.java.ast.abstraction.Generic;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.Method;
+import de.uka.ilkd.key.java.ast.abstraction.TypeParameter;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReferenceContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -30,7 +32,7 @@ import org.jspecify.annotations.NonNull;
 public class MethodDeclaration extends JavaDeclaration
         implements MemberDeclaration, TypeReferenceContainer, NamedProgramElement,
         ParameterContainer, Method,
-        VariableScope {
+        VariableScope, Generic {
 
     /**
      * The return type of the method.
@@ -48,6 +50,10 @@ public class MethodDeclaration extends JavaDeclaration
      * Parameters of the method.
      */
     protected final ImmutableListArray<ParameterDeclaration> parameters;
+    /**
+     * Type parameters of the method.
+     */
+    protected final ImmutableList<TypeParameterDeclaration> typeParameters;
     /**
      * 'throws' part of the method. Indicates which exceptions the method may throw.
      * May be null.
@@ -101,6 +107,28 @@ public class MethodDeclaration extends JavaDeclaration
         this.voidComments = voidComments;
         this.name = name;
         this.parameters = ImmutableList.asArray(parameters);
+        this.typeParameters = null;
+        this.exceptions = exceptions;
+        this.body = body;
+        this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
+        this.jmlModifiers = JMLInfoExtractor.parseMethod(this);
+    }
+
+        public MethodDeclaration(
+            PositionInfo pi, List<Comment> comments,
+            @NonNull ImmutableList<Modifier> modArray,
+            TypeReference returnType,
+            Comment[] voidComments, ProgramElementName name,
+            ImmutableList<ParameterDeclaration> parameters,
+            ImmutableList<TypeParameterDeclaration> typeParameters, Throws exceptions,
+            StatementBlock body, boolean parentIsInterfaceDeclaration,
+            ImmutableList<TextualJMLConstruct> attachedJml) {
+        super(pi, comments, modArray, attachedJml);
+        this.returnType = returnType;
+        this.voidComments = voidComments;
+        this.name = name;
+        this.parameters = ImmutableList.asArray(parameters);
+        this.typeParameters = typeParameters;
         this.exceptions = exceptions;
         this.body = body;
         this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
@@ -131,6 +159,7 @@ public class MethodDeclaration extends JavaDeclaration
         name = children.get(ProgramElementName.class);
         this.parameters =
             ImmutableList.asArray(children.collect(ParameterDeclaration.class));
+        this.typeParameters = ImmutableList.asArray(children.collect(TypeParameterDeclaration.class));
         exceptions = children.get(Throws.class);
         body = children.get(StatementBlock.class);
         this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
@@ -208,6 +237,7 @@ public class MethodDeclaration extends JavaDeclaration
         this.voidComments = null;
         this.name = name;
         this.parameters = ImmutableList.asArray(parameters);
+        this.typeParameters = null;
         this.exceptions = exceptions;
         this.body = body;
         this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
@@ -336,6 +366,21 @@ public class MethodDeclaration extends JavaDeclaration
             return parameters.get(index);
         }
         throw new IndexOutOfBoundsException();
+    }
+
+
+    @Override
+    public int getTypeParameterCount() {
+        return this.typeParameters.size();
+    }
+
+    @Override
+    public TypeParameter getTypeParameterAt(int index) {
+        if (typeParameters == null) {
+            throw new ArrayIndexOutOfBoundsException();
+        }
+
+        return typeParameters.get(index);
     }
 
 
