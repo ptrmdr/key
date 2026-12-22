@@ -584,6 +584,11 @@ public abstract class JavaASTVisitor extends JavaASTWalker implements Visitor {
     }
 
     @Override
+    public void performActionOnTypeParameterDeclaration(TypeParameterDeclaration x) {
+        doDefaultAction(x);
+    }
+
+    @Override
     public void performActionOnVariableDeclaration(VariableDeclaration x) {
         doDefaultAction(x);
     }

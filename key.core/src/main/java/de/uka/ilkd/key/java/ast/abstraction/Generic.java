@@ -11,5 +11,5 @@ public interface Generic {
 	 * @param index
 	 * @return the type parameter.
 	 */
-	TypeParameter getTypeParameter(int index);
+	TypeParameter getTypeParameterAt(int index);
 }

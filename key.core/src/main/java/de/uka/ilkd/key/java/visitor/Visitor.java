@@ -91,6 +91,8 @@ public interface Visitor {
 
     void performActionOnInterfaceDeclaration(InterfaceDeclaration x);
 
+    void performActionOnTypeParameterDeclaration(TypeParameterDeclaration x);
+
     void performActionOnAnnotationInterfaceDeclaration(AnnotationInterfaceDeclaration x);
 
     void performActionOnAnnotationInterfaceMemberDeclaration(

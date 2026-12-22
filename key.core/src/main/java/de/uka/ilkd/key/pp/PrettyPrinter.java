@@ -679,6 +679,11 @@ public class PrettyPrinter implements Visitor {
             layouter.keyWord("class").print(" ");
             performActionOnProgramElementName(x.getProgramElementName());
         }
+        if (x.getTypeParameterCount() != 0) {
+            layouter.print("<");
+            writeCommaList(x.getTypeParameters());
+            layouter.print(">");
+        }
         layouter.end();
         if (x.getExtendedTypes() != null && x.getExtendedTypes().getChildCount() != 0) {
             layouter.brk().beginC(0);
@@ -696,6 +701,16 @@ public class PrettyPrinter implements Visitor {
         layouter.end();
 
         performActionOnMemberDeclarations(x.getMembers());
+    }
+
+    @Override
+    public void performActionOnTypeParameterDeclaration(TypeParameterDeclaration x) {
+        performActionOnProgramElementName(x.getProgramElementName());
+        if (x.getBoundCount() != 0) {
+            layouter.keyWord("extends").brk();
+            writeCommaList(x.getBounds());
+
+        }
     }
 
     @Override

@@ -176,6 +176,9 @@ public class ClassDeclaration extends TypeDeclaration implements Statement, Gene
         if (implementing != null) {
             result++;
         }
+        if (typeParameters != null) {
+            result += typeParameters.size();
+        }
         if (members != null) {
             result += members.size();
         }
@@ -216,6 +219,13 @@ public class ClassDeclaration extends TypeDeclaration implements Statement, Gene
             }
             index--;
         }
+        if (typeParameters != null) {
+            len = typeParameters.size();
+            if (len > index) {
+                return typeParameters.get(index);
+            }
+            index -= len;
+        }
         if (members != null) {
             return members.get(index);
         }
@@ -228,7 +238,7 @@ public class ClassDeclaration extends TypeDeclaration implements Statement, Gene
     }
 
     @Override
-    public TypeParameter getTypeParameter(int index) {
+    public TypeParameter getTypeParameterAt(int index) {
         if (typeParameters == null) {
             throw new ArrayIndexOutOfBoundsException();
         }
@@ -252,6 +262,15 @@ public class ClassDeclaration extends TypeDeclaration implements Statement, Gene
      */
     public Implements getImplementedTypes() {
         return implementing;
+    }
+
+    /**
+     * Get implemented types.
+     *
+     * @return the implements.
+     */
+    public ImmutableList<TypeParameterDeclaration> getTypeParameters() {
+        return typeParameters;
     }
 
     /**

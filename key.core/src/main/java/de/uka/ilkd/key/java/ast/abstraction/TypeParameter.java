@@ -1,5 +1,7 @@
 package de.uka.ilkd.key.java.ast.abstraction;
 
+import de.uka.ilkd.key.java.ast.reference.TypeReference;
+
 /**
  * @author Tobias Gutzmann
  *
@@ -20,5 +22,5 @@ public interface TypeParameter extends ClassType {
 	 * @param index
 	 * @return the bound at index
 	 */
-	public ClassType getBound(int index);
+	public TypeReference getBound(int index);
 }
